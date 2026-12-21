@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Link from "next/link";
 import TemaSaglayici from "./components/TemaSaglayici";
 import TemaButonu from "./components/TemaButonu";
+import { mevcutKullanici } from "@/lib/dal";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -20,6 +22,38 @@ export const metadata: Metadata = {
   description: "Tailwind CSS ile Responsive ve Dark Mode Destekli Oyun Tanıtım Sitesi",
 };
 
+async function OturumNav() {
+  const kullanici = await mevcutKullanici();
+
+  if (kullanici) {
+    return (
+      <Link
+        href="/profil"
+        className="hover:text-blue-600 dark:hover:text-blue-400 transition font-medium"
+      >
+        {kullanici.ad}
+      </Link>
+    );
+  }
+
+  return (
+    <>
+      <Link
+        href="/giris"
+        className="hover:text-blue-600 dark:hover:text-blue-400 transition"
+      >
+        Giriş
+      </Link>
+      <Link
+        href="/kayit"
+        className="hover:text-blue-600 dark:hover:text-blue-400 transition"
+      >
+        Kayıt
+      </Link>
+    </>
+  );
+}
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="tr" suppressHydrationWarning>
@@ -28,11 +62,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <TemaSaglayici>
           <header className="border-b dark:border-slate-700">
-            <nav className="flex items-center justify-between p-4 max-w-7xl mx-auto">
+            <nav className="flex flex-wrap items-center justify-between gap-4 p-4 max-w-7xl mx-auto">
               <Link href="/" className="text-lg font-bold">
                 Oyun Portalı
               </Link>
-              <div className="flex items-center gap-6">
+              <div className="flex flex-wrap items-center gap-5">
                 <Link href="/" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
                   Ana Sayfa
                 </Link>
@@ -45,6 +79,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/hakkinda" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
                   Hakkında
                 </Link>
+                <Suspense fallback={null}>
+                  <OturumNav />
+                </Suspense>
                 <TemaButonu />
               </div>
             </nav>

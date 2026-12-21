@@ -9,10 +9,23 @@ export interface Gorev {
   aktif: boolean;
 }
 
+export interface TamamlamaKaydi {
+  kullaniciId: number;
+  gorevId: number;
+  baslik: string;
+  zorluk: Gorev["zorluk"];
+  kazanilanXp: number;
+  tamamlanmaTarihi: string;
+}
+
 // Şimdilik bellekte. Route Handler'lar ve sayfalar ayrı paketlere derlendiği için
 // veriyi globalThis üzerinde tutuyoruz; böylece hepsi aynı diziyi görür.
 // Kendi projenizde bu dosyadaki fonksiyonların içi veritabanı kodudur.
-const depo = globalThis as unknown as { gorevler?: Gorev[]; sonId?: number };
+const depo = globalThis as unknown as {
+  gorevler?: Gorev[];
+  sonId?: number;
+  tamamlamalar?: TamamlamaKaydi[];
+};
 depo.gorevler ??= [
   {
     id: 1,
@@ -32,7 +45,10 @@ depo.gorevler ??= [
   },
 ];
 depo.sonId ??= 2;
+depo.tamamlamalar ??= [];
+
 const gorevler = depo.gorevler;
+const tamamlamalar = depo.tamamlamalar;
 
 export async function gorevleriListele(
   filtre: { zorluk?: Gorev["zorluk"]; aktif?: boolean } = {}
@@ -70,4 +86,33 @@ export async function gorevSil(id: number) {
   if (sira === -1) return false;
   gorevler.splice(sira, 1);
   return true;
+}
+
+// Kullanıcı bazlı görev tamamlama kayıtları
+export async function gorevTamamla(kullaniciId: number, gorev: Gorev) {
+  const zatenTamamlandi = tamamlamalar.some(
+    (t) => t.kullaniciId === kullaniciId && t.gorevId === gorev.id
+  );
+  if (zatenTamamlandi) return null;
+
+  const kayit: TamamlamaKaydi = {
+    kullaniciId,
+    gorevId: gorev.id,
+    baslik: gorev.baslik,
+    zorluk: gorev.zorluk,
+    kazanilanXp: gorev.xp,
+    tamamlanmaTarihi: new Date().toISOString(),
+  };
+  tamamlamalar.push(kayit);
+  return kayit;
+}
+
+export async function kullanicininTamamlamalari(kullaniciId: number) {
+  return tamamlamalar.filter((t) => t.kullaniciId === kullaniciId);
+}
+
+export async function kullaniciToplamXp(kullaniciId: number) {
+  return tamamlamalar
+    .filter((t) => t.kullaniciId === kullaniciId)
+    .reduce((toplam, t) => toplam + t.kazanilanXp, 0);
 }

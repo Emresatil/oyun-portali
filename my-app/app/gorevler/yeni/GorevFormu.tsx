@@ -84,6 +84,12 @@ export default function GorevFormu() {
         Aktif
       </label>
 
+      {durum.mesaj && (
+        <p aria-live="polite" className="text-sm text-red-600 dark:text-red-400">
+          {durum.mesaj}
+        </p>
+      )}
+
       <button
         disabled={bekliyor}
         className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded transition disabled:opacity-50 cursor-pointer"

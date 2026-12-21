@@ -19,9 +19,10 @@ const GorevAlanlari = z.object({
   aktif: z.boolean({ error: "Aktif değeri boolean olmalı" }),
 });
 
-// Oluştururken: açıklama ve aktif verilmezse varsayılan değer alır
+// Oluştururken: açıklama, zorluk ve aktif verilmezse varsayılan değer alır
 export const GorevOlusturSemasi = GorevAlanlari.extend({
   aciklama: GorevAlanlari.shape.aciklama.default(""),
+  zorluk: GorevAlanlari.shape.zorluk.default("orta"),
   aktif: GorevAlanlari.shape.aktif.default(true),
 });
 
@@ -37,11 +38,33 @@ export const ListeSorgusu = z.object({
     .optional(),
 });
 
-// Görev tamamlama: POST /api/gorevler/[id]/tamamla
-export const GorevTamamlaSemasi = z.object({
-  oyuncu: z
-    .string({ error: "Oyuncu adı boş olamaz" })
+// Hesap şemaları
+const Eposta = z
+  .string({ error: "Geçerli bir e-posta girin" })
+  .trim()
+  .toLowerCase()
+  .pipe(z.email("Geçerli bir e-posta girin"));
+
+export const KayitSemasi = z.object({
+  ad: z
+    .string({ error: "Ad en az 2 karakter olmalı" })
     .trim()
-    .min(1, "Oyuncu adı boş olamaz")
-    .max(50, "Oyuncu adı en fazla 50 karakter olabilir"),
+    .min(2, "Ad en az 2 karakter olmalı")
+    .max(30, "Ad en fazla 30 karakter olabilir"),
+  eposta: Eposta,
+  parola: z
+    .string({ error: "Parola en az 8 karakter olmalı" })
+    .min(8, "Parola en az 8 karakter olmalı")
+    .regex(/[a-zA-Z]/, "Parola en az bir harf içermeli")
+    .regex(/[0-9]/, "Parola en az bir rakam içermeli"),
+});
+
+export const GirisSemasi = z.object({
+  eposta: Eposta,
+  parola: z.string({ error: "Parola gerekli" }).min(1, "Parola gerekli"),
+});
+
+// Bonus: Kullanıcı rolü güncelleme (PATCH /api/kullanicilar/[id])
+export const RolGuncelleSemasi = z.object({
+  rol: z.enum(["oyuncu", "yonetici"], "Rol oyuncu veya yonetici olmalı"),
 });
