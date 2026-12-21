@@ -39,6 +39,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/oyunlar" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
                   Oyunlar
                 </Link>
+                <Link href="/gorevler" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
+                  Görevler
+                </Link>
                 <Link href="/hakkinda" className="hover:text-blue-600 dark:hover:text-blue-400 transition">
                   Hakkında
                 </Link>
